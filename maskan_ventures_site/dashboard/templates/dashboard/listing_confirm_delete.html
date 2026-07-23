@@ -1,0 +1,13 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block page_title %}Delete Listing{% endblock %}
+{% block dashboard_content %}
+<div class="dash-panel confirm-panel">
+  <h2>Permanently delete &ldquo;{{ instance.title }}&rdquo;?</h2>
+  <p>This cannot be undone. If you just want to hide it from the public site, use <strong>Archive</strong> instead.</p>
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">Yes, Delete Permanently</button>
+    <a href="{% url 'dashboard:listing_list' %}" class="btn btn-outline">Cancel</a>
+  </form>
+</div>
+{% endblock %}

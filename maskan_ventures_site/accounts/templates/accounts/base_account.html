@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load static %}
+{% block content %}
+<div class="container">
+  <div class="account-shell">
+    <aside class="account-sidebar">
+      <div class="account-sidebar-header">
+        <div class="account-avatar">{{ request.user.first_name|slice:":1"|upper|default:request.user.username|slice:":1"|upper }}</div>
+        <div>
+          <strong>{{ request.user.get_full_name|default:request.user.username }}</strong>
+          <span>{{ request.user.email }}</span>
+        </div>
+      </div>
+      <nav class="account-nav">
+        <a href="{% url 'accounts:dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">&#127968; My Account</a>
+        <a href="{% url 'accounts:profile' %}" class="{% if request.resolver_match.url_name == 'profile' %}active{% endif %}">&#128100; Profile</a>
+        <a href="{% url 'accounts:favorites' %}" class="{% if request.resolver_match.url_name == 'favorites' %}active{% endif %}">&#10084; Favourites</a>
+        <a href="{% url 'accounts:saved_searches' %}" class="{% if 'saved_search' in request.resolver_match.url_name %}active{% endif %}">&#128269; Saved Searches</a>
+        <a href="{% url 'accounts:notifications' %}" class="{% if request.resolver_match.url_name == 'notifications' %}active{% endif %}">
+          &#128276; Notifications
+          {% if unread_notification_count %}<span class="nav-badge">{{ unread_notification_count }}</span>{% endif %}
+        </a>
+        <a href="{% url 'accounts:history' %}" class="{% if 'history' in request.resolver_match.url_name %}active{% endif %}">&#128337; Viewing History</a>
+        <a href="{% url 'accounts:inquiries' %}" class="{% if request.resolver_match.url_name == 'inquiries' %}active{% endif %}">&#128172; Inquiries</a>
+        <a href="{% url 'accounts:appointments' %}" class="{% if 'appointment' in request.resolver_match.url_name %}active{% endif %}">&#128197; Appointments</a>
+        <a href="{% url 'listings:compare' %}">&#9878; Compare Properties</a>
+        <a href="{% url 'listings:map_view' %}">&#128506; Map View</a>
+        <form action="{% url 'accounts:logout' %}" method="post" class="sidebar-logout-form">
+          {% csrf_token %}
+          <button type="submit" class="sidebar-logout-btn">&#8618; Log Out</button>
+        </form>
+      </nav>
+    </aside>
+
+    <div class="account-main">
+      {% block account_content %}{% endblock %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% load static %}
+<article class="property-card {% if property.is_sold %}is-sold{% endif %}">
+  <div class="property-image">
+    {% if request.user.is_authenticated %}
+    <a href="{% url 'accounts:toggle_favorite' property.id %}" class="heart-btn {% if property.id in user_favorite_ids %}active{% endif %}" title="Toggle favourite">&#10084;</a>
+    {% endif %}
+    <label class="compare-checkbox" title="Add to compare">
+      <input type="checkbox" class="compare-input" value="{{ property.id }}" {% if property.id in compare_ids %}checked{% endif %}>
+    </label>
+    <img src="{{ property.display_image_url }}" alt="{{ property.title }}" loading="lazy">
+    {% if property.is_sold %}<span class="sold-ribbon">SOLD</span>{% endif %}
+    {% if property.is_verified %}<span class="badge badge-verified">Verified</span>{% endif %}
+    <span class="badge badge-type">{{ property.get_property_type_display }}</span>
+  </div>
+  <div class="property-body">
+    <h3>{{ property.title }}</h3>
+    <p class="property-location">&#128205; {{ property.location }}, {{ property.county }} County</p>
+    <p class="property-desc">{{ property.description|truncatewords:18 }}</p>
+    <div class="property-meta">
+      <span class="property-price">{{ property.price_formatted }}</span>
+      <span class="property-size">{{ property.size_acres }} acres</span>
+    </div>
+    <a href="{% url 'listings:property_detail' property.slug %}" class="btn btn-outline btn-block">View Details</a>
+  </div>
+</article>

@@ -1,0 +1,69 @@
+{% extends "accounts/base_account.html" %}
+{% block title %}My Account | Maskan Ventures{% endblock %}
+{% block account_content %}
+<div class="account-page-head">
+  <h1>Welcome back, {{ request.user.first_name|default:request.user.username }}</h1>
+  <p>Here's what's happening with your account.</p>
+</div>
+
+<div class="account-stat-grid">
+  <div class="account-stat-card"><span>Favourites</span><strong>{{ favorites_count }}</strong></div>
+  <div class="account-stat-card"><span>Saved Searches</span><strong>{{ saved_searches_count }}</strong></div>
+  <div class="account-stat-card"><span>Unread Alerts</span><strong>{{ unread_notifications }}</strong></div>
+  <div class="account-stat-card"><span>Upcoming Visits</span><strong>{{ upcoming_appointments|length }}</strong></div>
+</div>
+
+<div class="account-panel">
+  <div class="account-panel-head">
+    <h2>Upcoming Appointments</h2>
+    <a href="{% url 'accounts:appointments' %}" class="btn btn-outline btn-sm">View All</a>
+  </div>
+  {% for appt in upcoming_appointments %}
+  <div class="mini-property">
+    <img src="{{ appt.property.display_image_url }}" alt="{{ appt.property.title }}">
+    <div class="mini-property-body">
+      <h4>{{ appt.property.title }}</h4>
+      <span>{{ appt.get_appointment_type_display }} &middot; {{ appt.requested_datetime|date:"d M Y, H:i" }} &middot; {{ appt.get_status_display }}</span>
+    </div>
+  </div>
+  {% empty %}
+  <p class="muted">No upcoming appointments. Browse listings to book a visit.</p>
+  {% endfor %}
+</div>
+
+<div class="account-panel">
+  <div class="account-panel-head">
+    <h2>Recently Viewed</h2>
+    <a href="{% url 'accounts:history' %}" class="btn btn-outline btn-sm">View All</a>
+  </div>
+  {% for event in recent_history %}
+  <div class="mini-property">
+    <img src="{{ event.property.display_image_url }}" alt="{{ event.property.title }}">
+    <div class="mini-property-body">
+      <h4>{{ event.property.title }}{% if event.property.is_sold %} <span class="status-pill status-lost">Sold</span>{% endif %}</h4>
+      <span>{{ event.property.price_formatted }} &middot; Viewed {{ event.viewed_at|date:"d M Y" }}</span>
+    </div>
+  </div>
+  {% empty %}
+  <p class="muted">You haven't viewed any properties yet.</p>
+  {% endfor %}
+</div>
+
+<div class="account-panel">
+  <div class="account-panel-head">
+    <h2>Recent Notifications</h2>
+    <a href="{% url 'accounts:notifications' %}" class="btn btn-outline btn-sm">View All</a>
+  </div>
+  {% for note in recent_notifications %}
+  <div class="notif-item {% if not note.is_read %}unread{% endif %}">
+    <div class="notif-icon">&#128276;</div>
+    <div class="notif-body">
+      <p>{{ note.message }}</p>
+      <span>{{ note.created_at|date:"d M Y, H:i" }}</span>
+    </div>
+  </div>
+  {% empty %}
+  <p class="muted">No notifications yet.</p>
+  {% endfor %}
+</div>
+{% endblock %}

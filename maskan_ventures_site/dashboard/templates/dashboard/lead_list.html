@@ -1,0 +1,43 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block page_title %}{% if is_agent_role %}My Leads{% else %}Leads (CRM){% endif %}{% endblock %}
+{% block dashboard_content %}
+<div class="dash-toolbar">
+  <form class="dash-filter-form" method="get">
+    <select name="status" onchange="this.form.submit()">
+      <option value="">All Statuses</option>
+      {% for value, label in status_choices %}
+      <option value="{{ value }}" {% if value == status %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    {% if is_admin_role %}
+    <select name="agent" onchange="this.form.submit()">
+      <option value="">All Agents</option>
+      {% for agent in agents %}
+      <option value="{{ agent.pk }}" {% if agent_id == agent.pk|stringformat:"s" %}selected{% endif %}>{{ agent }}</option>
+      {% endfor %}
+    </select>
+    {% endif %}
+  </form>
+</div>
+
+<div class="dash-panel">
+  <table class="dash-table">
+    <thead><tr><th>Name</th><th>Contact</th><th>Property</th><th>Source</th><th>Status</th><th>Agent</th><th>Received</th></tr></thead>
+    <tbody>
+      {% for lead in leads %}
+      <tr onclick="window.location='{% url "dashboard:lead_detail" lead.pk %}'">
+        <td>{{ lead.name }}</td>
+        <td>{{ lead.email|default:"—" }}<br><span class="muted">{{ lead.phone|default:"" }}</span></td>
+        <td>{{ lead.property.title|default:"General Inquiry" }}</td>
+        <td>{{ lead.get_source_display }}</td>
+        <td><span class="status-pill status-{{ lead.status }}">{{ lead.get_status_display }}</span></td>
+        <td>{{ lead.assigned_agent|default:"Unassigned" }}</td>
+        <td>{{ lead.created_at|date:"d M, H:i" }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="7">No leads match this filter.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

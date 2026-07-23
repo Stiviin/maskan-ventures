@@ -1,0 +1,51 @@
+{% extends "accounts/base_account.html" %}
+{% block title %}Profile | Maskan Ventures{% endblock %}
+{% block account_content %}
+<div class="account-page-head">
+  <h1>Profile Settings</h1>
+  <p>Manage your personal information, password, and notification preferences.</p>
+</div>
+
+<div class="account-panel">
+  <div class="account-panel-head"><h2>Personal Information</h2></div>
+  <form method="post" class="dash-form">
+    {% csrf_token %}
+    <div class="form-row">
+      <div class="form-field"><label>First Name</label>{{ info_form.first_name }}</div>
+      <div class="form-field"><label>Last Name</label>{{ info_form.last_name }}</div>
+    </div>
+    <div class="form-field"><label>Email</label>{{ info_form.email }}</div>
+    <button type="submit" name="update_info" class="btn btn-primary">Save Changes</button>
+  </form>
+</div>
+
+<div class="account-panel">
+  <div class="account-panel-head"><h2>Contact Details &amp; Notification Preferences</h2></div>
+  <form method="post" class="dash-form">
+    {% csrf_token %}
+    <div class="form-field"><label>Phone Number</label>{{ prefs_form.phone }}</div>
+    <div class="form-row checkboxes">
+      <label class="checkbox-label">{{ prefs_form.notify_email }} Email me about new listings matching my saved searches</label>
+      <label class="checkbox-label">{{ prefs_form.notify_price_changes }} Notify me when a favourited property's price changes</label>
+      <label class="checkbox-label">{{ prefs_form.notify_appointment_updates }} Notify me about appointment status updates</label>
+    </div>
+    <button type="submit" name="update_prefs" class="btn btn-primary">Save Preferences</button>
+  </form>
+</div>
+
+<div class="account-panel">
+  <div class="account-panel-head"><h2>Change Password</h2></div>
+  {% if password_form.errors %}
+  <div class="dash-message dash-message-error">Please fix the following: {{ password_form.errors|join:" " }}</div>
+  {% endif %}
+  <form method="post" action="{% url 'accounts:change_password' %}" class="dash-form">
+    {% csrf_token %}
+    <div class="form-field"><label>Current Password</label>{{ password_form.old_password }}</div>
+    <div class="form-row">
+      <div class="form-field"><label>New Password</label>{{ password_form.new_password1 }}</div>
+      <div class="form-field"><label>Confirm New Password</label>{{ password_form.new_password2 }}</div>
+    </div>
+    <button type="submit" class="btn btn-primary">Change Password</button>
+  </form>
+</div>
+{% endblock %}

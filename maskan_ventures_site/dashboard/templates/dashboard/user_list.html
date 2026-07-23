@@ -1,0 +1,43 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block page_title %}Users (Buyer Accounts){% endblock %}
+{% block dashboard_content %}
+<div class="dash-toolbar">
+  <form class="dash-filter-form" method="get">
+    <input type="text" name="q" value="{{ q }}" placeholder="Search name, username, email...">
+    <select name="status" onchange="this.form.submit()">
+      <option value="" {% if not status %}selected{% endif %}>All Statuses</option>
+      <option value="active" {% if status == "active" %}selected{% endif %}>Active</option>
+      <option value="inactive" {% if status == "inactive" %}selected{% endif %}>Inactive</option>
+    </select>
+    <button type="submit" class="btn btn-outline btn-sm">Filter</button>
+  </form>
+  <a href="{% url 'dashboard:user_add' %}" class="btn btn-primary">+ Add User</a>
+</div>
+
+<div class="dash-panel">
+  <table class="dash-table">
+    <thead><tr><th>Name</th><th>Username</th><th>Email</th><th>Phone</th><th>Favourites</th><th>Inquiries</th><th>Joined</th><th>Status</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for u in users %}
+      <tr>
+        <td>{{ u.get_full_name|default:"—" }}</td>
+        <td>{{ u.username }}</td>
+        <td>{{ u.email|default:"—" }}</td>
+        <td>{{ u.buyer_profile.phone|default:"—" }}</td>
+        <td>{{ u.favorite_count }}</td>
+        <td>{{ u.inquiry_count }}</td>
+        <td>{{ u.date_joined|date:"d M Y" }}</td>
+        <td>{% if u.is_active %}<span class="status-pill status-won">Active</span>{% else %}<span class="status-pill status-lost">Inactive</span>{% endif %}</td>
+        <td class="dash-actions">
+          <a href="{% url 'dashboard:user_edit' u.pk %}" class="btn btn-outline btn-sm">Edit</a>
+          <a href="{% url 'dashboard:user_toggle_active' u.pk %}" class="btn btn-outline btn-sm">{% if u.is_active %}Deactivate{% else %}Activate{% endif %}</a>
+          <a href="{% url 'dashboard:user_delete' u.pk %}" class="btn btn-danger btn-sm">Delete</a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="9">No buyer accounts found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

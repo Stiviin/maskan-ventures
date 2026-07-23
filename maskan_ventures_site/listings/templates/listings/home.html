@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="container hero-inner">
+    <div class="hero-copy">
+      <span class="eyebrow">&#9989; Verified titles &middot; Zero commission</span>
+      <h1>Buy Verified Land <br>Without the Middlemen.</h1>
+      <p>Maskan Ventures connects you directly to vetted rural and urban land across Kenya &mdash; every listing title-checked, every deal commission-free for buyers.</p>
+
+      <form class="search-bar" action="{% url 'listings:search_results' %}" method="get">
+        <div class="search-field">
+          <label for="county">County</label>
+          <select name="county" id="county">
+            <option value="">Any County</option>
+            {% for c in counties %}
+            <option value="{{ c }}">{{ c }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="search-field">
+          <label for="location">Location</label>
+          <input type="text" id="location" name="location" placeholder="e.g. Ruiru, Naivasha, Karatina">
+        </div>
+        <div class="search-field">
+          <label for="property_type">Type</label>
+          <select name="property_type" id="property_type">
+            <option value="">Any Type</option>
+            <option value="residential">Residential</option>
+            <option value="ranch">Ranch</option>
+            <option value="farm">Farm</option>
+            <option value="commercial">Commercial</option>
+            <option value="recreational">Recreational</option>
+          </select>
+        </div>
+        <div class="search-field">
+          <label for="price_max">Max Price (KES)</label>
+          <input type="number" id="price_max" name="price_max" placeholder="Any budget" min="0" step="50000">
+        </div>
+        <button type="submit" class="btn btn-primary search-submit">Search Listings</button>
+      </form>
+
+      <div class="hero-stats">
+        <div><strong>{{ total_listings }}+</strong><span>Verified Listings</span></div>
+        <div><strong>0%</strong><span>Buyer Commission</span></div>
+        <div><strong>12</strong><span>Counties Covered</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="trust-strip">
+  <div class="container trust-inner">
+    <p class="trust-label">Trusted &amp; recognized by</p>
+    <div class="trust-logos">
+      {% for partner in partners %}
+      <img src="{{ partner.logo_url }}" alt="{{ partner.name }}" loading="lazy">
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section featured" id="featured">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Featured Listings</span>
+        <h2>Hand-Picked Properties Ready to View</h2>
+      </div>
+      <a href="{% url 'listings:search_results' %}" class="btn btn-outline">View All Listings</a>
+    </div>
+
+    <div class="carousel" id="featuredCarousel">
+      <button class="carousel-arrow prev" id="carouselPrev" aria-label="Previous">&#8249;</button>
+      <div class="carousel-track" id="carouselTrack">
+        {% for property in featured_properties %}
+        {% include "listings/_property_card.html" %}
+        {% endfor %}
+      </div>
+      <button class="carousel-arrow next" id="carouselNext" aria-label="Next">&#8250;</button>
+    </div>
+  </div>
+</section>
+
+{% if top_pick %}
+<section class="section top-pick">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Editor's Top Pick</span>
+        <h2>This Week's Standout Property</h2>
+      </div>
+    </div>
+
+    <div class="top-pick-card">
+      <div class="top-pick-image">
+        <img src="{{ top_pick.display_image_url }}" alt="{{ top_pick.title }}" loading="lazy">
+      </div>
+      <div class="top-pick-body">
+        <span class="badge badge-type">{{ top_pick.get_property_type_display }}</span>
+        <h3>{{ top_pick.title }}</h3>
+        <p class="property-location">&#128205; {{ top_pick.location }}, {{ top_pick.county }} County</p>
+        <p>{{ top_pick.description }}</p>
+
+        <div class="top-pick-facts">
+          <div><span>Price</span><strong>{{ top_pick.price_formatted }}</strong></div>
+          <div><span>Size</span><strong>{{ top_pick.size_acres }} acres</strong></div>
+          <div><span>Status</span><strong>{% if top_pick.is_verified %}Title Verified{% else %}Pending{% endif %}</strong></div>
+        </div>
+
+        {% if top_pick.map_embed_url %}
+        <div class="top-pick-map">
+          <iframe src="{{ top_pick.map_embed_url }}" width="100%" height="220" style="border:0;" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        </div>
+        {% endif %}
+
+        <a href="{% url 'listings:property_detail' top_pick.slug %}" class="btn btn-primary">View Full Details</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section how-it-works" id="how-it-works">
+  <div class="container">
+    <div class="section-head center">
+      <span class="eyebrow">How It Works</span>
+      <h2>Land Buying, Simplified</h2>
+    </div>
+    <div class="steps-grid">
+      <div class="step-card">
+        <span class="step-num">01</span>
+        <h3>Search &amp; Shortlist</h3>
+        <p>Filter by county, location, and budget to find verified plots that match your goals.</p>
+      </div>
+      <div class="step-card">
+        <span class="step-num">02</span>
+        <h3>Verify &amp; Visit</h3>
+        <p>We confirm title status before you visit, so every site visit is worth your time.</p>
+      </div>
+      <div class="step-card">
+        <span class="step-num">03</span>
+        <h3>Close With Confidence</h3>
+        <p>Complete the transfer with zero buyer commission and full legal support.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section testimonials" id="testimonials">
+  <div class="container">
+    <div class="section-head center">
+      <span class="eyebrow">Trust Signals</span>
+      <h2>What Our Buyers &amp; Sellers Say</h2>
+    </div>
+    <div class="testimonial-grid">
+      {% for t in testimonials %}
+      <div class="testimonial-card">
+        <div class="stars">{% for i in "12345" %}{% if forloop.counter <= t.rating %}&#9733;{% else %}&#9734;{% endif %}{% endfor %}</div>
+        <p>&ldquo;{{ t.quote }}&rdquo;</p>
+        <div class="testimonial-person">
+          {% if t.avatar_url %}<img src="{{ t.avatar_url }}" alt="{{ t.name }}">{% endif %}
+          <div>
+            <strong>{{ t.name }}</strong>
+            <span>{{ t.role }}</span>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="cta-band" id="sell">
+  <div class="container cta-inner">
+    <div>
+      <h2>Ready to Buy or Sell Land?</h2>
+      <p>Join thousands of Kenyans finding verified land or selling with zero hassle.</p>
+    </div>
+    <div class="cta-buttons">
+      <a href="{% url 'listings:search_results' %}" class="btn btn-primary btn-lg">Browse Land</a>
+      <a href="#contact" class="btn btn-ghost-light btn-lg">Sell Your Land</a>
+      <a href="#contact" class="btn btn-outline-light btn-lg">Talk to an Expert</a>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

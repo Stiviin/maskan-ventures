@@ -1,0 +1,51 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block page_title %}{% if instance %}Edit User{% else %}Add User{% endif %}{% endblock %}
+{% block dashboard_content %}
+<form method="post" class="dash-form">
+  {% csrf_token %}
+  {% if form.errors %}
+  <div class="dash-message dash-message-error">
+    Please fix the following: {{ form.errors|join:" " }}
+  </div>
+  {% endif %}
+
+  {% if not instance %}
+  <p class="field-hint">This creates a buyer login with an auto-generated temporary password, shown once after saving — share it with them securely. Buyers who sign up themselves on the public site don't need this; use it for accounts created on their behalf.</p>
+  {% endif %}
+
+  <div class="form-row">
+    <div class="form-field">
+      <label for="id_username">Username</label>
+      {{ form.username }}
+    </div>
+    <div class="form-field">
+      <label class="checkbox-label" style="margin-top:28px;">{{ form.is_active }} Active (can log in)</label>
+    </div>
+  </div>
+  <div class="form-row">
+    <div class="form-field">
+      <label for="id_first_name">First Name</label>
+      {{ form.first_name }}
+    </div>
+    <div class="form-field">
+      <label for="id_last_name">Last Name</label>
+      {{ form.last_name }}
+    </div>
+  </div>
+  <div class="form-row">
+    <div class="form-field">
+      <label for="id_email">Email</label>
+      {{ form.email }}
+    </div>
+    <div class="form-field">
+      <label for="id_phone">Phone</label>
+      {{ form.phone }}
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">Save User</button>
+    <a href="{% url 'dashboard:user_list' %}" class="btn btn-outline">Cancel</a>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "accounts/base_account.html" %}
+{% block title %}Saved Searches | Maskan Ventures{% endblock %}
+{% block account_content %}
+<div class="account-page-head">
+  <h1>Saved Searches &amp; Alerts</h1>
+  <p>We'll notify you in-app whenever a new listing matches an active saved search.</p>
+</div>
+
+<div class="account-panel">
+  <table class="dash-table">
+    <thead><tr><th>Name</th><th>Criteria</th><th>Alerts</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for search in searches %}
+      <tr>
+        <td>{{ search.name }}</td>
+        <td class="muted">
+          {% if search.county %}{{ search.county }} County &middot; {% endif %}
+          {% if search.property_type %}{{ search.get_property_type_display }} &middot; {% endif %}
+          {% if search.price_min or search.price_max %}KES {{ search.price_min|default:"0" }}&ndash;{{ search.price_max|default:"any" }} &middot; {% endif %}
+          {% if search.acreage_min or search.acreage_max %}{{ search.acreage_min|default:"0" }}&ndash;{{ search.acreage_max|default:"any" }} acres{% endif %}
+        </td>
+        <td>
+          <a href="{% url 'accounts:toggle_saved_search' search.pk %}" class="btn btn-sm {% if search.is_active %}btn-primary{% else %}btn-outline{% endif %}">
+            {% if search.is_active %}Active{% else %}Paused{% endif %}
+          </a>
+        </td>
+        <td class="dash-actions">
+          <a href="{% url 'listings:search_results' %}?{{ search.as_query_string }}" class="btn btn-outline btn-sm">Run Search</a>
+          <a href="{% url 'accounts:delete_saved_search' search.pk %}" class="btn btn-danger btn-sm">Delete</a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="4">No saved searches yet. Save one from the <a href="{% url 'listings:search_results' %}">search page</a>.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

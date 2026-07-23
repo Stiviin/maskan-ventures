@@ -1,0 +1,91 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Create Account | Maskan Ventures</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+<link rel="stylesheet" href="{% static 'css/account.css' %}">
+</head>
+<body class="auth-body">
+  <div class="auth-shell">
+    <div class="auth-visual">
+      <div class="auth-visual-image" style="background-image:url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?q=80&w=1400&auto=format&fit=crop');"></div>
+      <div class="auth-visual-overlay"></div>
+      <div class="auth-visual-content">
+        <a href="{% url 'listings:home' %}" class="logo logo-light">
+          <span class="logo-mark">M</span>
+          <span class="logo-text">Maskan <em>Ventures</em></span>
+        </a>
+        <div class="auth-visual-copy">
+          <h2>Join Kenya's Most<br>Transparent Land Marketplace</h2>
+          <p>Create a free account to unlock saved searches, favourites, appointment booking, and instant alerts on new verified listings.</p>
+          <ul class="auth-visual-list">
+            <li><span class="check-dot">&#10003;</span> 100% free, zero-commission buyer access</li>
+            <li><span class="check-dot">&#10003;</span> Every listing title-verified before it's published</li>
+            <li><span class="check-dot">&#10003;</span> Track inquiries and appointments in one dashboard</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="auth-form-panel">
+      <div class="auth-card auth-card-wide">
+        <div class="auth-card-head">
+          <span class="auth-kicker">Get started</span>
+          <h1>Create your account</h1>
+          <p class="auth-sub">Free forever. Takes less than a minute.</p>
+        </div>
+
+        {% if form.errors %}
+        <div class="auth-alert">Please fix the following: {{ form.errors|join:" " }}</div>
+        {% endif %}
+
+        <form method="post" class="auth-form modern-form">
+          {% csrf_token %}
+          <div class="input-row">
+            <div class="input-group">
+              <span class="input-icon">&#128100;</span>
+              <input type="text" name="first_name" id="id_first_name" placeholder="First name" required>
+            </div>
+            <div class="input-group">
+              <span class="input-icon">&#128100;</span>
+              <input type="text" name="last_name" id="id_last_name" placeholder="Last name" required>
+            </div>
+          </div>
+          <div class="input-group">
+            <span class="input-icon">&#128273;</span>
+            <input type="text" name="username" id="id_username" placeholder="Username" required>
+          </div>
+          <div class="input-group">
+            <span class="input-icon">&#9993;</span>
+            <input type="email" name="email" id="id_email" placeholder="Email address" required>
+          </div>
+          <div class="input-group">
+            <span class="input-icon">&#128241;</span>
+            <input type="text" name="phone" id="id_phone" placeholder="Phone number" required>
+          </div>
+          <div class="input-row">
+            <div class="input-group">
+              <span class="input-icon">&#128274;</span>
+              <input type="password" name="password1" id="id_password1" placeholder="Password" required>
+              <button type="button" class="input-toggle" data-toggle-target="id_password1">Show</button>
+            </div>
+            <div class="input-group">
+              <span class="input-icon">&#128274;</span>
+              <input type="password" name="password2" id="id_password2" placeholder="Confirm password" required>
+              <button type="button" class="input-toggle" data-toggle-target="id_password2">Show</button>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block btn-lg">Create Account</button>
+        </form>
+
+        <p class="auth-switch">Already have an account? <a href="{% url 'accounts:login' %}">Sign in</a></p>
+      </div>
+    </div>
+  </div>
+  <script src="{% static 'js/auth.js' %}"></script>
+</body>
+</html>

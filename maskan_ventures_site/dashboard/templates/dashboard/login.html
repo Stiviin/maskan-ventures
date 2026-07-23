@@ -1,0 +1,36 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Staff Login | Maskan Ventures</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+</head>
+<body class="login-body">
+  <div class="login-card">
+    <a href="{% url 'listings:home' %}" class="logo">
+      <span class="logo-mark">M</span>
+      <span class="logo-text">Maskan <em>Ventures</em></span>
+    </a>
+    <h1>Staff Login</h1>
+    <p class="login-sub">Access the listings, top picks, and leads dashboard.</p>
+
+    {% if form.errors %}
+    <div class="dash-message dash-message-error">Incorrect username or password. Please try again.</div>
+    {% endif %}
+
+    <form method="post" class="login-form">
+      {% csrf_token %}
+      <label for="id_username">Username</label>
+      <input type="text" name="username" id="id_username" required autofocus>
+      <label for="id_password">Password</label>
+      <input type="password" name="password" id="id_password" required>
+      <button type="submit" class="btn btn-primary btn-block">Log In</button>
+      <input type="hidden" name="next" value="{{ next }}">
+    </form>
+  </div>
+</body>
+</html>

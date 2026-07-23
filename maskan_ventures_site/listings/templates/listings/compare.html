@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Compare Properties | Maskan Ventures{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Comparison Tool</span>
+        <h2>Compare Properties Side-by-Side</h2>
+      </div>
+      <a href="{% url 'listings:search_results' %}" class="btn btn-outline">&#8592; Back to Listings</a>
+    </div>
+
+    {% if properties %}
+    <div style="overflow-x:auto;">
+      <table class="compare-table">
+        <tr>
+          <th>Photo</th>
+          {% for p in properties %}<td><img src="{{ p.display_image_url }}" alt="{{ p.title }}"></td>{% endfor %}
+        </tr>
+        <tr>
+          <th>Title</th>
+          {% for p in properties %}<td><strong>{{ p.title }}</strong>{% if p.is_sold %} <span class="status-pill status-lost">Sold</span>{% endif %}</td>{% endfor %}
+        </tr>
+        <tr>
+          <th>Price</th>
+          {% for p in properties %}<td>{{ p.price_formatted }}</td>{% endfor %}
+        </tr>
+        <tr>
+          <th>Size</th>
+          {% for p in properties %}<td>{{ p.size_acres }} acres</td>{% endfor %}
+        </tr>
+        <tr>
+          <th>Price / Acre</th>
+          {% for p in properties %}<td>{% if p.price_per_acre %}KES {{ p.price_per_acre|floatformat:0 }}{% else %}&mdash;{% endif %}</td>{% endfor %}
+        </tr>
+        <tr>
+          <th>Type</th>
+          {% for p in properties %}<td>{{ p.get_property_type_display }}</td>{% endfor %}
+        </tr>
+        <tr>
+          <th>County</th>
+          {% for p in properties %}<td>{{ p.county }}</td>{% endfor %}
+        </tr>
+        <tr>
+          <th>Location</th>
+          {% for p in properties %}<td>{{ p.location }}</td>{% endfor %}
+        </tr>
+        <tr>
+          <th>Title Status</th>
+          {% for p in properties %}<td>{% if p.is_verified %}&#9989; Verified{% else %}Pending{% endif %}</td>{% endfor %}
+        </tr>
+        <tr>
+          <th></th>
+          {% for p in properties %}<td><a href="{% url 'listings:property_detail' p.slug %}" class="btn btn-primary btn-sm">View Details</a></td>{% endfor %}
+        </tr>
+      </table>
+    </div>
+    {% else %}
+    <p class="no-results">No properties selected. Browse <a href="{% url 'listings:search_results' %}">listings</a> and check the compare box on properties you'd like to compare.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

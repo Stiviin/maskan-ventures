@@ -1,0 +1,60 @@
+{% extends "accounts/base_account.html" %}
+{% block title %}Favourites | Maskan Ventures{% endblock %}
+{% block account_content %}
+<div class="account-page-head">
+  <h1>Favourites &amp; Wishlist</h1>
+  <p>Properties you've saved for later, organized into folders.</p>
+</div>
+
+<div class="account-panel">
+  <form method="post" action="{% url 'accounts:create_folder' %}" style="display:flex;gap:10px;margin-bottom:16px;">
+    {% csrf_token %}
+    {{ folder_form.name }}
+    <button type="submit" class="btn btn-outline btn-sm">+ New Folder</button>
+  </form>
+
+  <div class="folder-tabs">
+    <a href="{% url 'accounts:favorites' %}" class="filter-pill {% if not folder_id %}active{% endif %}">All ({{ favorites|length }})</a>
+    {% for folder in folders %}
+    <a href="{% url 'accounts:favorites' %}?folder={{ folder.id }}" class="filter-pill {% if folder_id == folder.id|stringformat:'s' %}active{% endif %}">{{ folder.name }}</a>
+    {% endfor %}
+  </div>
+
+  <div class="favorites-grid">
+    {% for fav in favorites %}
+    <article class="property-card">
+      <div class="property-image">
+        <img src="{{ fav.property.display_image_url }}" alt="{{ fav.property.title }}" loading="lazy">
+        {% if fav.property.is_sold %}<span class="sold-ribbon">SOLD</span>{% endif %}
+        <span class="badge-type">{{ fav.property.get_property_type_display }}</span>
+      </div>
+      <div class="property-body">
+        <h3>{{ fav.property.title }}</h3>
+        <p class="property-location">&#128205; {{ fav.property.location }}, {{ fav.property.county }} County</p>
+        <div class="property-meta">
+          <span class="property-price">{{ fav.property.price_formatted }}</span>
+          <span class="property-size">{{ fav.property.size_acres }} acres</span>
+        </div>
+        <div class="fav-card-actions">
+          <form method="post" action="{% url 'accounts:assign_folder' fav.id %}" style="flex:1;display:flex;gap:6px;">
+            {% csrf_token %}
+            <select name="folder_id" onchange="this.form.submit()">
+              <option value="">No folder</option>
+              {% for folder in folders %}
+              <option value="{{ folder.id }}" {% if fav.folder_id == folder.id %}selected{% endif %}>{{ folder.name }}</option>
+              {% endfor %}
+            </select>
+          </form>
+        </div>
+        <div class="form-row" style="margin-top:10px;">
+          <a href="{% url 'listings:property_detail' fav.property.slug %}" class="btn btn-outline btn-sm btn-block">View</a>
+          <a href="{% url 'accounts:toggle_favorite' fav.property.id %}" class="btn btn-danger btn-sm btn-block">Remove</a>
+        </div>
+      </div>
+    </article>
+    {% empty %}
+    <p class="no-results">No favourites yet. Browse listings and tap the heart icon to save one.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

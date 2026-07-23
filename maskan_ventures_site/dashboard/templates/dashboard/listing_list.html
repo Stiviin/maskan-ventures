@@ -1,0 +1,49 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block page_title %}Listings{% endblock %}
+{% block dashboard_content %}
+<div class="dash-toolbar">
+  <form class="dash-filter-form" method="get">
+    <input type="text" name="q" value="{{ q }}" placeholder="Search title, county, location...">
+    <select name="status" onchange="this.form.submit()">
+      <option value="active" {% if status == "active" %}selected{% endif %}>Active</option>
+      <option value="archived" {% if status == "archived" %}selected{% endif %}>Archived</option>
+    </select>
+    <button type="submit" class="btn btn-outline btn-sm">Filter</button>
+  </form>
+  <a href="{% url 'dashboard:listing_add' %}" class="btn btn-primary">+ Add Listing</a>
+</div>
+
+<div class="dash-panel">
+  <table class="dash-table">
+    <thead>
+      <tr><th>Title</th><th>County</th><th>Type</th><th>Price</th><th>Size</th><th>Featured</th><th>Top Pick</th><th>Sold</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+      {% for listing in listings %}
+      <tr>
+        <td>{{ listing.title }}</td>
+        <td>{{ listing.county }}</td>
+        <td>{{ listing.get_property_type_display }}</td>
+        <td>{{ listing.price_formatted }}</td>
+        <td>{{ listing.size_acres }} acres</td>
+        <td>{% if listing.is_featured %}&#9989;{% else %}&mdash;{% endif %}</td>
+        <td>{% if listing.is_top_pick %}&#11088;{% else %}&mdash;{% endif %}</td>
+        <td>{% if listing.is_sold %}<span class="status-pill status-lost">Sold</span>{% else %}<span class="status-pill status-won">Available</span>{% endif %}</td>
+        <td class="dash-actions">
+          <a href="{% url 'dashboard:listing_edit' listing.pk %}" class="btn btn-outline btn-sm">Edit</a>
+          <a href="{% url 'dashboard:listing_toggle_sold' listing.pk %}" class="btn btn-outline btn-sm">{% if listing.is_sold %}Mark Available{% else %}Mark Sold{% endif %}</a>
+          {% if status == "archived" %}
+          <a href="{% url 'dashboard:listing_restore' listing.pk %}" class="btn btn-outline btn-sm">Restore</a>
+          <a href="{% url 'dashboard:listing_delete' listing.pk %}" class="btn btn-danger btn-sm">Delete</a>
+          {% else %}
+          <a href="{% url 'dashboard:listing_archive' listing.pk %}" class="btn btn-outline btn-sm">Archive</a>
+          {% endif %}
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="9">No listings found.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,188 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Maskan Ventures | Verified Land & Property Across Kenya{% endblock %}</title>
+<meta name="description" content="Maskan Ventures — zero-commission, verified land and rural property listings across Kenya. Browse land, sell your land, or talk to an expert.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/style.css' %}?v=finance1">
+<link rel="stylesheet" href="{% static 'css/account.css' %}">
+{% block extra_head %}{% endblock %}
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="{% url 'listings:home' %}" class="logo">
+      <span class="logo-mark">M</span>
+      <span class="logo-text">Maskan <em>Ventures</em></span>
+    </a>
+
+    <nav class="main-nav" id="mainNav">
+      <a href="{% url 'listings:search_results' %}" >Browse Land</a>
+      <a href="{% url 'listings:map_view' %}">Map View</a>
+      <a href="{% url 'listings:finance_tool' %}">Finance Tool</a>
+      <a href="{% url 'listings:home' %}#sell">Sell Your Land</a>
+      <a href="{% url 'listings:home' %}#contact">Contact</a>
+    </nav>
+
+    <div class="header-actions">
+      <a href="{% url 'listings:home' %}#contact" class="btn btn-ghost">Talk to an Expert</a>
+      {% if request.user.is_authenticated %}
+      <a href="{% url 'accounts:dashboard' %}" class="btn btn-outline account-pill">
+        <span class="account-pill-avatar">{{ request.user.first_name|slice:":1"|upper|default:request.user.username|slice:":1"|upper }}</span>
+        My Account
+      </a>
+      {% else %}
+      <a href="{% url 'accounts:login' %}" class="btn btn-ghost">Sign In</a>
+      <a href="{% url 'accounts:signup' %}" class="btn btn-primary">Sign Up</a>
+      {% endif %}
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+{% if messages %}
+<div class="container site-messages">
+  {% for message in messages %}
+  <div class="site-message site-message-{{ message.tags }}">{{ message }}</div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<main>
+{% block content %}{% endblock %}
+</main>
+
+<section class="section contact-section" id="contact">
+  <div class="container contact-inner">
+    <div class="contact-copy">
+      <span class="eyebrow">Get In Touch</span>
+      <h2>Talk to an Expert or Sell Your Land</h2>
+      <p>Whether you're buying, selling, or just have questions &mdash; our team responds within 24 hours.</p>
+      <ul class="contact-list contact-list-inline">
+        <li>&#9742; +254 700 123 456</li>
+        <li>&#9993; hello@maskanventures.co.ke</li>
+        <li>&#128205; Nairobi, Kenya</li>
+      </ul>
+    </div>
+    {% if request.user.is_authenticated %}
+    <form class="contact-form" method="post" action="{% url 'listings:submit_lead' %}">
+      {% csrf_token %}
+      <input type="hidden" name="source" value="homepage_cta">
+      <div class="form-field">
+        <label for="contact_name">Full Name</label>
+        <input type="text" id="contact_name" name="name" required placeholder="Your full name">
+      </div>
+      <div class="form-row">
+        <div class="form-field">
+          <label for="contact_email">Email</label>
+          <input type="email" id="contact_email" name="email" placeholder="you@example.com">
+        </div>
+        <div class="form-field">
+          <label for="contact_phone">Phone</label>
+          <input type="text" id="contact_phone" name="phone" placeholder="+254 7XX XXX XXX">
+        </div>
+      </div>
+      <div class="form-field">
+        <label for="contact_message">Message</label>
+        <textarea id="contact_message" name="message" rows="4" placeholder="Tell us what you're looking for, or describe the land you'd like to sell..."></textarea>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block">Send Message</button>
+    </form>
+    {% else %}
+    <div class="contact-form contact-login-prompt">
+      <p>Please <a href="{% url 'accounts:login' %}?next={{ request.path }}%23contact">log in</a> or <a href="{% url 'accounts:signup' %}">create a free account</a> to send us a message.</p>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="container footer-grid">
+    <div class="footer-brand">
+      <a href="{% url 'listings:home' %}" class="logo logo-light">
+        <span class="logo-mark">M</span>
+        <span class="logo-text">Maskan <em>Ventures</em></span>
+      </a>
+      <p>Zero-commission, verified land buying across Kenya. We connect buyers directly to vetted sellers &mdash; no middlemen, no hidden fees.</p>
+      <div class="social-links">
+        <a href="#" aria-label="Facebook">FB</a>
+        <a href="#" aria-label="Instagram">IG</a>
+        <a href="#" aria-label="X / Twitter">X</a>
+        <a href="#" aria-label="LinkedIn">IN</a>
+      </div>
+    </div>
+
+    <div class="footer-col">
+      <h4>Explore</h4>
+      <ul>
+        <li><a href="{% url 'listings:search_results' %}">Browse Land</a></li>
+        <li><a href="{% url 'listings:resource_list' %}">Resource Center</a></li>
+        <li><a href="{% url 'listings:finance_tool' %}">Finance &amp; Investment Tool</a></li>
+        <li><a href="{% url 'listings:home' %}#sell">Sell Your Land</a></li>
+        <li><a href="{% url 'listings:home' %}#how-it-works">How It Works</a></li>
+        <li><a href="{% url 'listings:home' %}#testimonials">Testimonials</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h4>Popular Counties</h4>
+      <ul>
+        <li><a href="{% url 'listings:search_results' %}?county=Kiambu">Kiambu</a></li>
+        <li><a href="{% url 'listings:search_results' %}?county=Kajiado">Kajiado</a></li>
+        <li><a href="{% url 'listings:search_results' %}?county=Nakuru">Nakuru</a></li>
+        <li><a href="{% url 'listings:search_results' %}?county=Kilifi">Kilifi</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h4>My Account</h4>
+      <ul>
+        {% if request.user.is_authenticated %}
+        <li><a href="{% url 'accounts:dashboard' %}">Dashboard</a></li>
+        <li><a href="{% url 'accounts:favorites' %}">Favourites</a></li>
+        <li>
+          <form action="{% url 'accounts:logout' %}" method="post" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" class="footer-logout-btn">Log Out</button>
+          </form>
+        </li>
+        {% else %}
+        <li><a href="{% url 'accounts:login' %}">Sign In</a></li>
+        <li><a href="{% url 'accounts:signup' %}">Sign Up</a></li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <div class="container footer-bottom-inner">
+      <p>&copy; {% now "Y" %} Maskan Ventures. All rights reserved.</p>
+      <div class="footer-legal">
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Service</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<div class="compare-tray" id="compareTray" style="display:none;">
+  <div class="compare-tray-items">
+    <strong><span id="compareCount">0</span> selected</strong> for comparison (max 4)
+  </div>
+  <div style="display:flex;gap:10px;">
+    <button type="button" id="compareClear" class="btn btn-outline-light btn-sm">Clear</button>
+    <a href="/compare/" id="compareNowLink" class="btn btn-primary btn-sm">Compare Now</a>
+  </div>
+</div>
+
+<script src="{% static 'js/main.js' %}"></script>
+<script src="{% static 'js/compare.js' %}"></script>
+</body>
+</html>

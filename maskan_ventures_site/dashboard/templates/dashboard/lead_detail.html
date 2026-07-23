@@ -1,0 +1,52 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block page_title %}Lead: {{ lead.name }}{% endblock %}
+{% block dashboard_content %}
+<div class="dash-panel-grid">
+  <div class="dash-panel">
+    <div class="dash-panel-head"><h2>Lead Details</h2></div>
+    <ul class="detail-facts">
+      <li><span>Name</span><strong>{{ lead.name }}</strong></li>
+      <li><span>Email</span><strong>{{ lead.email|default:"—" }}</strong></li>
+      <li><span>Phone</span><strong>{{ lead.phone|default:"—" }}</strong></li>
+      <li><span>Property</span><strong>{% if lead.property %}{% if is_admin_role %}<a href="{% url 'dashboard:listing_edit' lead.property.pk %}">{{ lead.property.title }}</a>{% else %}<a href="{% url 'listings:property_detail' lead.property.slug %}" target="_blank">{{ lead.property.title }}</a>{% endif %}{% else %}General Inquiry{% endif %}</strong></li>
+      <li><span>Source</span><strong>{{ lead.get_source_display }}</strong></li>
+      <li><span>Received</span><strong>{{ lead.created_at|date:"d M Y, H:i" }}</strong></li>
+    </ul>
+    {% if lead.message %}
+    <h3>Message</h3>
+    <p>{{ lead.message }}</p>
+    {% endif %}
+
+    <h3>Update Status &amp; Assignment</h3>
+    <form method="post" class="dash-form">
+      {% csrf_token %}
+      <div class="form-row">
+        <div class="form-field"><label>Status</label>{{ status_form.status }}</div>
+        {% if is_admin_role %}
+        <div class="form-field"><label>Assigned Agent</label>{{ status_form.assigned_agent }}</div>
+        {% endif %}
+      </div>
+      <button type="submit" name="update_status" class="btn btn-primary">Update Lead</button>
+    </form>
+  </div>
+
+  <div class="dash-panel">
+    <div class="dash-panel-head"><h2>Notes &amp; Communication Log</h2></div>
+    <form method="post" class="dash-form">
+      {% csrf_token %}
+      {{ note_form.note }}
+      <button type="submit" name="add_note" class="btn btn-outline" style="margin-top:10px;">Add Note</button>
+    </form>
+    <div class="note-list">
+      {% for note in notes %}
+      <div class="note-item">
+        <p>{{ note.note }}</p>
+        <span class="muted">{{ note.author|default:"Unknown" }} &middot; {{ note.created_at|date:"d M Y, H:i" }}</span>
+      </div>
+      {% empty %}
+      <p class="muted">No notes yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

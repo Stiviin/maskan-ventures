@@ -1,0 +1,40 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block page_title %}Resource Center / Blog{% endblock %}
+{% block dashboard_content %}
+<div class="dash-toolbar">
+  <form class="dash-filter-form" method="get">
+    <select name="status" onchange="this.form.submit()">
+      <option value="" {% if not status %}selected{% endif %}>All Articles</option>
+      <option value="published" {% if status == "published" %}selected{% endif %}>Published</option>
+      <option value="draft" {% if status == "draft" %}selected{% endif %}>Drafts</option>
+    </select>
+  </form>
+  <a href="{% url 'dashboard:article_add' %}" class="btn btn-primary">+ Write New Guide</a>
+</div>
+
+<div class="dash-panel">
+  <table class="dash-table">
+    <thead><tr><th>Title</th><th>Category</th><th>Author</th><th>Status</th><th>Published</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for article in articles %}
+      <tr>
+        <td>{{ article.title }}</td>
+        <td>{{ article.get_category_display }}</td>
+        <td>{{ article.author|default:"—" }}</td>
+        <td>{% if article.is_published %}<span class="status-pill status-won">Published</span>{% else %}<span class="status-pill status-new">Draft</span>{% endif %}</td>
+        <td>{{ article.published_at|date:"d M Y"|default:"—" }}</td>
+        <td class="dash-actions">
+          <a href="{% url 'dashboard:article_edit' article.pk %}" class="btn btn-outline btn-sm">Edit</a>
+          <a href="{% url 'dashboard:article_toggle_publish' article.pk %}" class="btn btn-outline btn-sm">
+            {% if article.is_published %}Unpublish{% else %}Publish{% endif %}
+          </a>
+          <a href="{% url 'dashboard:article_delete' article.pk %}" class="btn btn-danger btn-sm">Delete</a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6">No articles yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

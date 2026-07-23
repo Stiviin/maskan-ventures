@@ -1,0 +1,36 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block page_title %}Appointment: {{ appointment.property.title }}{% endblock %}
+{% block dashboard_content %}
+<div class="dash-panel-grid">
+  <div class="dash-panel">
+    <div class="dash-panel-head"><h2>Appointment Details</h2></div>
+    <ul class="detail-facts">
+      <li><span>Buyer</span><strong>{{ appointment.user.get_full_name|default:appointment.user.username }}</strong></li>
+      <li><span>Email</span><strong>{{ appointment.user.email|default:"—" }}</strong></li>
+      <li><span>Property</span><strong>
+        {% if is_admin_role %}<a href="{% url 'dashboard:listing_edit' appointment.property.pk %}">{{ appointment.property.title }}</a>
+        {% else %}<a href="{% url 'listings:property_detail' appointment.property.slug %}" target="_blank">{{ appointment.property.title }}</a>{% endif %}
+      </strong></li>
+      <li><span>Type</span><strong>{{ appointment.get_appointment_type_display }}</strong></li>
+      <li><span>Requested</span><strong>{{ appointment.requested_datetime|date:"d M Y, H:i" }}</strong></li>
+      <li><span>Booked On</span><strong>{{ appointment.created_at|date:"d M Y, H:i" }}</strong></li>
+    </ul>
+    {% if appointment.notes %}
+    <h3>Notes</h3>
+    <p>{{ appointment.notes }}</p>
+    {% endif %}
+
+    <h3>Update Status &amp; Assignment</h3>
+    <form method="post" class="dash-form">
+      {% csrf_token %}
+      <div class="form-row">
+        <div class="form-field"><label>Status</label>{{ status_form.status }}</div>
+        {% if is_admin_role %}
+        <div class="form-field"><label>Assigned Agent</label>{{ status_form.agent }}</div>
+        {% endif %}
+      </div>
+      <button type="submit" class="btn btn-primary">Update Appointment</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

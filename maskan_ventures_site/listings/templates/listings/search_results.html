@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Browse Land | Maskan Ventures{% endblock %}
+{% block content %}
+<section class="section results-page">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Browse Listings</span>
+        <h2>{{ results|length }} Propert{{ results|length|pluralize:"y,ies" }} Found</h2>
+      </div>
+    </div>
+
+    <form class="filter-panel" method="get">
+      <div class="filter-row">
+        <div class="search-field">
+          <label for="county">County</label>
+          <select name="county" id="county">
+            <option value="">Any County</option>
+            {% for c in counties %}
+            <option value="{{ c }}" {% if c == county %}selected{% endif %}>{{ c }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="search-field">
+          <label for="location">Location</label>
+          <input type="text" id="location" name="location" value="{{ location }}" placeholder="e.g. Ruiru, Naivasha">
+        </div>
+        <div class="search-field">
+          <label for="property_type">Property Type</label>
+          <select name="property_type" id="property_type">
+            <option value="">Any Type</option>
+            {% for value, label in property_types %}
+            <option value="{{ value }}" {% if value == property_type %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="filter-row">
+        <div class="search-field">
+          <label for="price_min">Min Price (KES)</label>
+          <input type="number" id="price_min" name="price_min" value="{{ price_min }}" placeholder="e.g. 1000000" min="0" step="50000">
+        </div>
+        <div class="search-field">
+          <label for="price_max">Max Price (KES)</label>
+          <input type="number" id="price_max" name="price_max" value="{{ price_max }}" placeholder="e.g. 10000000" min="0" step="50000">
+        </div>
+        <div class="search-field">
+          <label for="acreage_min">Min Acreage</label>
+          <input type="number" id="acreage_min" name="acreage_min" value="{{ acreage_min }}" placeholder="e.g. 0.5" min="0" step="0.1">
+        </div>
+        <div class="search-field">
+          <label for="acreage_max">Max Acreage</label>
+          <input type="number" id="acreage_max" name="acreage_max" value="{{ acreage_max }}" placeholder="e.g. 20" min="0" step="0.1">
+        </div>
+      </div>
+
+      <div class="filter-actions">
+        <button type="submit" class="btn btn-primary search-submit">Apply Filters</button>
+        <a href="{% url 'listings:search_results' %}" class="btn btn-outline">Clear All</a>
+      </div>
+    </form>
+
+    {% if request.user.is_authenticated %}
+    <details class="save-search-panel">
+      <summary class="btn btn-outline btn-sm" style="cursor:pointer;">&#128269; Save This Search &amp; Get Alerts</summary>
+      <form method="post" action="{% url 'accounts:save_search' %}" class="save-search-form">
+        {% csrf_token %}
+        <input type="text" name="name" placeholder="Name this search, e.g. 'Kiambu farms under 5M'" required>
+        <input type="hidden" name="county" value="{{ county }}">
+        <input type="hidden" name="location" value="{{ location }}">
+        <input type="hidden" name="property_type" value="{{ property_type }}">
+        <input type="hidden" name="price_min" value="{{ price_min }}">
+        <input type="hidden" name="price_max" value="{{ price_max }}">
+        <input type="hidden" name="acreage_min" value="{{ acreage_min }}">
+        <input type="hidden" name="acreage_max" value="{{ acreage_max }}">
+        <button type="submit" class="btn btn-primary btn-sm">Save &amp; Notify Me</button>
+      </form>
+    </details>
+    {% else %}
+    <p class="muted" style="margin-bottom:20px;"><a href="{% url 'accounts:login' %}?next={{ request.path }}">Sign in</a> to save this search and get alerts for new matches.</p>
+    {% endif %}
+
+    <div class="results-grid">
+      {% for property in results %}
+      {% include "listings/_property_card.html" %}
+      {% empty %}
+      <p class="no-results">No properties match your search yet &mdash; try widening your filters.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,106 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block page_title %}Overview{% endblock %}
+{% block dashboard_content %}
+<div class="stat-grid">
+  <div class="stat-card">
+    <span>{% if is_agent_role %}My Active Listings{% else %}Active Listings{% endif %}</span>
+    <strong>{{ total_active }}</strong>
+  </div>
+  <div class="stat-card">
+    <span>{% if is_agent_role %}My Archived Listings{% else %}Archived Listings{% endif %}</span>
+    <strong>{{ total_archived }}</strong>
+  </div>
+  <div class="stat-card">
+    <span>Featured on Homepage</span>
+    <strong>{{ featured_count }}</strong>
+  </div>
+  <div class="stat-card">
+    <span>{% if is_agent_role %}My New Leads{% else %}New Leads{% endif %}</span>
+    <strong>{{ new_leads }}</strong>
+  </div>
+  <div class="stat-card">
+    <span>{% if is_agent_role %}My Pending Appointments{% else %}Pending Appointments{% endif %}</span>
+    <strong>{{ pending_appointments }}</strong>
+  </div>
+  {% if is_admin_role %}
+  <div class="stat-card">
+    <span>Registered Buyers</span>
+    <strong>{{ total_buyers }}</strong>
+  </div>
+  <div class="stat-card">
+    <span>Active Agents</span>
+    <strong>{{ total_agents }}</strong>
+  </div>
+  {% endif %}
+</div>
+
+<div class="dash-panel-grid">
+  <div class="dash-panel">
+    <div class="dash-panel-head">
+      <h2>Recent Leads</h2>
+      <a href="{% url 'dashboard:lead_list' %}" class="btn btn-outline btn-sm">View All</a>
+    </div>
+    <table class="dash-table">
+      <thead><tr><th>Name</th><th>Property</th><th>Status</th><th>Agent</th><th>Received</th></tr></thead>
+      <tbody>
+        {% for lead in recent_leads %}
+        <tr onclick="window.location='{% url "dashboard:lead_detail" lead.pk %}'">
+          <td>{{ lead.name }}</td>
+          <td>{{ lead.property.title|default:"—" }}</td>
+          <td><span class="status-pill status-{{ lead.status }}">{{ lead.get_status_display }}</span></td>
+          <td>{{ lead.assigned_agent|default:"Unassigned" }}</td>
+          <td>{{ lead.created_at|date:"d M, H:i" }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5">No leads yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if is_admin_role %}
+  <div class="dash-panel">
+    <div class="dash-panel-head">
+      <h2>Recently Added Listings</h2>
+      <a href="{% url 'dashboard:listing_list' %}" class="btn btn-outline btn-sm">Manage Listings</a>
+    </div>
+    <table class="dash-table">
+      <thead><tr><th>Title</th><th>County</th><th>Price</th><th>Featured</th></tr></thead>
+      <tbody>
+        {% for listing in recent_listings %}
+        <tr onclick="window.location='{% url "dashboard:listing_edit" listing.pk %}'">
+          <td>{{ listing.title }}</td>
+          <td>{{ listing.county }}</td>
+          <td>{{ listing.price_formatted }}</td>
+          <td>{% if listing.is_featured %}&#9989;{% else %}&mdash;{% endif %}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4">No listings yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="dash-panel">
+    <div class="dash-panel-head">
+      <h2>My Listings</h2>
+    </div>
+    <table class="dash-table">
+      <thead><tr><th>Title</th><th>County</th><th>Price</th><th>Featured</th></tr></thead>
+      <tbody>
+        {% for listing in recent_listings %}
+        <tr>
+          <td>{{ listing.title }}</td>
+          <td>{{ listing.county }}</td>
+          <td>{{ listing.price_formatted }}</td>
+          <td>{% if listing.is_featured %}&#9989;{% else %}&mdash;{% endif %}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4">No listings assigned to you yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

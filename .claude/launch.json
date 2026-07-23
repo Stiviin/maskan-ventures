@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "maskan-django",
+      "runtimeExecutable": "python",
+      "runtimeArgs": ["maskan_ventures_site/manage.py", "runserver", "8000"],
+      "port": 8000
+    }
+  ]
+}

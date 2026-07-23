@@ -1,0 +1,42 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block page_title %}{% if is_agent_role %}My Appointments{% else %}Appointments{% endif %}{% endblock %}
+{% block dashboard_content %}
+<div class="dash-toolbar">
+  <form class="dash-filter-form" method="get">
+    <select name="status" onchange="this.form.submit()">
+      <option value="">All Statuses</option>
+      {% for value, label in status_choices %}
+      <option value="{{ value }}" {% if value == status %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    {% if is_admin_role %}
+    <select name="agent" onchange="this.form.submit()">
+      <option value="">All Agents</option>
+      {% for agent in agents %}
+      <option value="{{ agent.pk }}" {% if agent_id == agent.pk|stringformat:"s" %}selected{% endif %}>{{ agent }}</option>
+      {% endfor %}
+    </select>
+    {% endif %}
+  </form>
+</div>
+
+<div class="dash-panel">
+  <table class="dash-table">
+    <thead><tr><th>Buyer</th><th>Property</th><th>Type</th><th>Requested</th><th>Status</th><th>Agent</th></tr></thead>
+    <tbody>
+      {% for appt in appointments %}
+      <tr onclick="window.location='{% url "dashboard:appointment_detail" appt.pk %}'">
+        <td>{{ appt.user.get_full_name|default:appt.user.username }}</td>
+        <td>{{ appt.property.title }}</td>
+        <td>{{ appt.get_appointment_type_display }}</td>
+        <td>{{ appt.requested_datetime|date:"d M, H:i" }}</td>
+        <td><span class="status-pill status-{% if appt.status == 'confirmed' or appt.status == 'completed' %}won{% elif appt.status == 'cancelled' %}lost{% else %}new{% endif %}">{{ appt.get_status_display }}</span></td>
+        <td>{{ appt.agent|default:"Unassigned" }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6">No appointments match this filter.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

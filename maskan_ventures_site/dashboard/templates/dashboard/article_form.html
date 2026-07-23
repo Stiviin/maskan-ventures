@@ -1,0 +1,53 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block page_title %}{% if instance %}Edit Guide{% else %}Write New Guide{% endif %}{% endblock %}
+{% block dashboard_content %}
+<form method="post" class="dash-form">
+  {% csrf_token %}
+  {% if form.errors %}
+  <div class="dash-message dash-message-error">Please fix the following: {{ form.errors|join:" " }}</div>
+  {% endif %}
+
+  <div class="form-field">
+    <label for="id_title">Title</label>
+    {{ form.title }}
+  </div>
+  <div class="form-field">
+    <label for="id_slug">Slug (URL) &mdash; leave blank to auto-generate</label>
+    {{ form.slug }}
+  </div>
+  <div class="form-row">
+    <div class="form-field">
+      <label>Category</label>
+      {{ form.category }}
+    </div>
+    <div class="form-field">
+      <label>Author (Agent)</label>
+      {{ form.author }}
+    </div>
+  </div>
+  <div class="form-field">
+    <label>Excerpt (shown on cards &amp; in search results)</label>
+    {{ form.excerpt }}
+  </div>
+  <div class="form-field">
+    <label>Featured Image URL</label>
+    {{ form.featured_image_url }}
+  </div>
+  <div class="form-field">
+    <label>Article Content (separate paragraphs with a blank line)</label>
+    {{ form.content }}
+  </div>
+  <div class="form-field">
+    <label>Meta Description (SEO, optional)</label>
+    {{ form.meta_description }}
+  </div>
+  <div class="form-row checkboxes">
+    <label class="checkbox-label">{{ form.is_published }} Published (visible on the public Resource Center)</label>
+  </div>
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">Save Guide</button>
+    <a href="{% url 'dashboard:article_list' %}" class="btn btn-outline">Cancel</a>
+  </div>
+</form>
+{% endblock %}

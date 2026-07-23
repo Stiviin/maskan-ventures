@@ -1,0 +1,139 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block page_title %}{% if instance %}Edit Listing{% else %}Add Listing{% endif %}{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+{% endblock %}
+{% block dashboard_content %}
+<form method="post" class="dash-form" id="listingForm" enctype="multipart/form-data">
+  {% csrf_token %}
+  {% if form.errors %}
+  <div class="dash-message dash-message-error">
+    Please fix the following: {{ form.errors|join:" " }}
+  </div>
+  {% endif %}
+
+  <div class="form-grid">
+    <div class="form-col">
+      <div class="form-field">
+        <label for="id_title">Title</label>
+        {{ form.title }}
+      </div>
+      <div class="form-field">
+        <label for="id_slug">Slug (URL) &mdash; leave blank to auto-generate</label>
+        {{ form.slug }}
+      </div>
+      <div class="form-field">
+        <label>Property Type</label>
+        {{ form.property_type }}
+      </div>
+      <div class="form-field">
+        <label>County</label>
+        {{ form.county }}
+      </div>
+      <div class="form-field">
+        <label>Location / Area</label>
+        {{ form.location }}
+      </div>
+      <div class="form-field">
+        <label>Description</label>
+        {{ form.description }}
+      </div>
+      <div class="form-row">
+        <div class="form-field">
+          <label>Price (KES)</label>
+          {{ form.price }}
+        </div>
+        <div class="form-field">
+          <label>Size (acres)</label>
+          {{ form.size_acres }}
+        </div>
+      </div>
+      <div class="form-field">
+        <label>Photo Upload</label>
+        {% if instance.photo %}
+        <div class="current-photo-preview">
+          <img src="{{ instance.photo.url }}" alt="Current photo">
+          <span>Current photo &mdash; upload a new one below to replace it.</span>
+        </div>
+        {% endif %}
+        {{ form.photo }}
+      </div>
+      <div class="form-field">
+        <label>Image URL (used only if no photo is uploaded)</label>
+        {{ form.image_url }}
+      </div>
+      <div class="form-field">
+        <label>Listing Agent</label>
+        {{ form.listing_agent }}
+      </div>
+      <div class="form-row checkboxes">
+        <label class="checkbox-label">{{ form.is_verified }} Title Verified</label>
+        <label class="checkbox-label">{{ form.is_featured }} Featured on Homepage</label>
+        <label class="checkbox-label">{{ form.is_top_pick }} Homepage Top Pick</label>
+      </div>
+    </div>
+
+    <div class="form-col">
+      <div class="form-field">
+        <label>Pin the Location on the Map</label>
+        <p class="field-hint">Click anywhere on the map to set the exact coordinates for this property.</p>
+        <div id="locationMap" class="location-map"></div>
+        <div class="form-row">
+          <div class="form-field">
+            <label for="id_latitude">Latitude</label>
+            {{ form.latitude }}
+          </div>
+          <div class="form-field">
+            <label for="id_longitude">Longitude</label>
+            {{ form.longitude }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary">Save Listing</button>
+    <a href="{% url 'dashboard:listing_list' %}" class="btn btn-outline">Cancel</a>
+  </div>
+</form>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  var latInput = document.getElementById("id_latitude");
+  var lngInput = document.getElementById("id_longitude");
+  var startLat = parseFloat(latInput.value) || -1.286389; // Nairobi default
+  var startLng = parseFloat(lngInput.value) || 36.817223;
+
+  var map = L.map("locationMap").setView([startLat, startLng], latInput.value ? 13 : 6);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution: "&copy; OpenStreetMap contributors",
+    maxZoom: 19,
+  }).addTo(map);
+
+  var marker = null;
+  function placeMarker(lat, lng) {
+    if (marker) { map.removeLayer(marker); }
+    marker = L.marker([lat, lng], { draggable: true }).addTo(map);
+    marker.on("dragend", function (e) {
+      var pos = marker.getLatLng();
+      latInput.value = pos.lat.toFixed(6);
+      lngInput.value = pos.lng.toFixed(6);
+    });
+  }
+
+  if (latInput.value && lngInput.value) {
+    placeMarker(startLat, startLng);
+  }
+
+  map.on("click", function (e) {
+    latInput.value = e.latlng.lat.toFixed(6);
+    lngInput.value = e.latlng.lng.toFixed(6);
+    placeMarker(e.latlng.lat, e.latlng.lng);
+  });
+});
+</script>
+{% endblock %}

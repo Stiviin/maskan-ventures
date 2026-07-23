@@ -1,0 +1,33 @@
+{% extends "dashboard/base_dashboard.html" %}
+{% block page_title %}Top Picks & Featured Listings{% endblock %}
+{% block dashboard_content %}
+<p class="field-hint" style="margin-bottom:20px;">Toggle which listings appear in the homepage Featured carousel, and choose the single Editor's Top Pick.</p>
+<div class="dash-panel">
+  <table class="dash-table">
+    <thead><tr><th>Title</th><th>County</th><th>Price</th><th>Featured</th><th>Top Pick</th></tr></thead>
+    <tbody>
+      {% for listing in listings %}
+      <tr>
+        <td>{{ listing.title }}</td>
+        <td>{{ listing.county }}</td>
+        <td>{{ listing.price_formatted }}</td>
+        <td>
+          <a href="{% url 'dashboard:toggle_featured' listing.pk %}" class="btn btn-sm {% if listing.is_featured %}btn-primary{% else %}btn-outline{% endif %}">
+            {% if listing.is_featured %}Featured &#10003;{% else %}Add to Featured{% endif %}
+          </a>
+        </td>
+        <td>
+          {% if listing.is_top_pick %}
+          <span class="status-pill status-won">&#11088; Current Top Pick</span>
+          {% else %}
+          <a href="{% url 'dashboard:set_top_pick' listing.pk %}" class="btn btn-sm btn-outline">Make Top Pick</a>
+          {% endif %}
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="5">No active listings yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

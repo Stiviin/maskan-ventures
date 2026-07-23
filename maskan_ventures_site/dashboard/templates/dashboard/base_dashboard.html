@@ -1,0 +1,67 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Dashboard | Maskan Ventures{% endblock %}</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+{% block extra_head %}{% endblock %}
+</head>
+<body class="dash-body">
+
+<div class="dash-shell">
+  <aside class="dash-sidebar" id="dashSidebar">
+    <a href="{% url 'dashboard:overview' %}" class="dash-logo">
+      <span class="logo-mark">M</span>
+      <span class="logo-text">Maskan <em>Ventures</em></span>
+    </a>
+    <nav class="dash-nav">
+      <a href="{% url 'dashboard:overview' %}" class="{% if request.resolver_match.url_name == 'overview' %}active{% endif %}">&#128202; Overview</a>
+      {% if is_admin_role %}
+      <a href="{% url 'dashboard:listing_list' %}" class="{% if 'listing' in request.resolver_match.url_name %}active{% endif %}">&#127968; Listings</a>
+      <a href="{% url 'dashboard:top_picks' %}" class="{% if request.resolver_match.url_name in 'top_picks toggle_featured set_top_pick' %}active{% endif %}">&#11088; Top Picks</a>
+      {% endif %}
+      <a href="{% url 'dashboard:lead_list' %}" class="{% if 'lead' in request.resolver_match.url_name %}active{% endif %}">&#128203; {% if is_agent_role %}My Leads{% else %}Leads (CRM){% endif %}</a>
+      <a href="{% url 'dashboard:appointment_list' %}" class="{% if 'appointment' in request.resolver_match.url_name %}active{% endif %}">&#128197; {% if is_agent_role %}My Appointments{% else %}Appointments{% endif %}</a>
+      {% if is_admin_role %}
+      <a href="{% url 'dashboard:user_list' %}" class="{% if 'user_' in request.resolver_match.url_name %}active{% endif %}">&#128101; Users</a>
+      <a href="{% url 'dashboard:agent_list' %}" class="{% if 'agent_' in request.resolver_match.url_name %}active{% endif %}">&#128100; Agents</a>
+      <a href="{% url 'dashboard:article_list' %}" class="{% if 'article' in request.resolver_match.url_name %}active{% endif %}">&#128218; Resource Center</a>
+      {% endif %}
+      <a href="{% url 'listings:home' %}" target="_blank">&#8599; View Live Site</a>
+    </nav>
+    <div class="dash-user">
+      <span>Signed in as <strong>{{ request.user.get_full_name|default:request.user.username }}</strong></span>
+      <form action="{% url 'dashboard:logout' %}" method="post">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-outline btn-block">Log Out</button>
+      </form>
+    </div>
+  </aside>
+
+  <div class="dash-main">
+    <header class="dash-topbar">
+      <button class="dash-menu-toggle" id="dashMenuToggle" aria-label="Toggle menu">&#9776;</button>
+      <h1>{% block page_title %}Dashboard{% endblock %}</h1>
+    </header>
+
+    <div class="dash-content">
+      {% if messages %}
+      <div class="dash-messages">
+        {% for message in messages %}
+        <div class="dash-message dash-message-{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+      </div>
+      {% endif %}
+      {% block dashboard_content %}{% endblock %}
+    </div>
+  </div>
+</div>
+
+<script src="{% static 'js/dashboard.js' %}"></script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

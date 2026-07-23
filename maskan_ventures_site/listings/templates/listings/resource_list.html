@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Resource Center | Maskan Ventures{% endblock %}
+{% block content %}
+<section class="section resource-hero">
+  <div class="container">
+    <span class="eyebrow">Resource Center</span>
+    <h1>Guides for Confident Land Buyers</h1>
+    <p class="resource-hero-sub">Zoning laws, perc tests, financing, and step-by-step buying guides &mdash; everything you need before you sign.</p>
+
+    <div class="checklist-callout">
+      <div>
+        <h3>&#128196; Free Due Diligence Checklist</h3>
+        <p>Download our printable PDF checklist covering mineral rights, water rights, easements, zoning, and title verification before you close on any parcel.</p>
+      </div>
+      <a href="{% url 'listings:due_diligence_pdf' %}" class="btn btn-primary btn-lg">Download Free PDF</a>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="resource-filters">
+      <a href="{% url 'listings:resource_list' %}" class="filter-pill {% if not category %}active{% endif %}">All Guides</a>
+      {% for value, label in categories %}
+      <a href="{% url 'listings:resource_list' %}?category={{ value }}" class="filter-pill {% if category == value %}active{% endif %}">{{ label }}</a>
+      {% endfor %}
+    </div>
+
+    <div class="article-grid">
+      {% for article in articles %}
+      <article class="article-card">
+        {% if article.featured_image_url %}
+        <div class="article-image">
+          <img src="{{ article.featured_image_url }}" alt="{{ article.title }}" loading="lazy">
+        </div>
+        {% endif %}
+        <div class="article-body">
+          <span class="badge-type article-category">{{ article.get_category_display }}</span>
+          <h3><a href="{% url 'listings:article_detail' article.slug %}">{{ article.title }}</a></h3>
+          <p>{{ article.excerpt }}</p>
+          <a href="{% url 'listings:article_detail' article.slug %}" class="btn btn-outline btn-sm">Read Guide</a>
+        </div>
+      </article>
+      {% empty %}
+      <p class="no-results">No guides published yet &mdash; check back soon.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

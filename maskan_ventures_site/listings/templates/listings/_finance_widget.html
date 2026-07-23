@@ -1,0 +1,67 @@
+{% load static %}
+{# Compact Finance & Investment widget for a single property. Include with `property` in context. #}
+<div class="detail-price-card finance-widget">
+  <h3>Finance &amp; Investment Estimate</h3>
+  <div class="form-row">
+    <div class="form-field">
+      <label for="wDownPct">Down Payment (%)</label>
+      <input type="number" id="wDownPct" min="0" max="100" step="1" value="20">
+    </div>
+    <div class="form-field">
+      <label for="wRate">Rate (% p.a.)</label>
+      <input type="number" id="wRate" min="0" max="100" step="0.1" value="13">
+    </div>
+  </div>
+  <div class="form-row">
+    <div class="form-field">
+      <label for="wTerm">Term (years)</label>
+      <input type="number" id="wTerm" min="1" max="40" step="1" value="10">
+    </div>
+    <div class="form-field">
+      <label for="wAppreciation">Appreciation (%/yr)</label>
+      <input type="number" id="wAppreciation" min="-20" max="100" step="0.5" value="8">
+    </div>
+  </div>
+
+  <div class="finance-results">
+    <div class="finance-result finance-result-highlight"><span>Est. Monthly Payment</span><strong id="wMonthlyPayment">&mdash;</strong></div>
+    <div class="finance-result"><span>Down Payment</span><strong id="wDownPayment">&mdash;</strong></div>
+    <div class="finance-result"><span>Value in 10 yrs @ above rate</span><strong id="wFutureValue">&mdash;</strong></div>
+    <div class="finance-result"><span>Projected ROI</span><strong id="wRoiPct">&mdash;</strong></div>
+  </div>
+
+  <a href="{% url 'listings:finance_tool' %}?property={{ property.slug }}" class="finance-widget-link">Open Full Finance &amp; Investment Tool &rarr;</a>
+</div>
+
+<script src="{% static 'js/finance.js' %}"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  var F = window.MaskanFinance;
+  var price = {{ property.price|default:0 }};
+  var acres = {{ property.size_acres|default:0 }};
+
+  var els = {
+    downPct: document.getElementById("wDownPct"),
+    rate: document.getElementById("wRate"),
+    term: document.getElementById("wTerm"),
+    appreciation: document.getElementById("wAppreciation"),
+  };
+  var holdYears = 10;
+
+  function recalc() {
+    var loan = F.calcLoan(price, els.downPct.value, els.rate.value, els.term.value);
+    var appreciation = F.calcAppreciation(price, acres, els.appreciation.value, holdYears);
+
+    document.getElementById("wMonthlyPayment").textContent = F.formatKES(loan.monthlyPayment);
+    document.getElementById("wDownPayment").textContent = F.formatKES(loan.downPayment);
+    document.getElementById("wFutureValue").textContent = F.formatKES(appreciation.futureValue);
+    document.getElementById("wRoiPct").textContent = F.formatPercent(appreciation.roiPct);
+  }
+
+  Object.keys(els).forEach(function (key) {
+    els[key].addEventListener("input", recalc);
+  });
+
+  recalc();
+});
+</script>

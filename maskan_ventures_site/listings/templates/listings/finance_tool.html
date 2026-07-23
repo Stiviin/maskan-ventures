@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Finance & Investment Tool | Maskan Ventures{% endblock %}
+{% block content %}
+<section class="section finance-page">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Finance &amp; Investment Tool</span>
+        <h2>Plan the Numbers Before You Buy Land</h2>
+        <p class="muted" style="max-width:640px;">Estimate your monthly loan repayments and project how a piece of land could appreciate over time. These are planning estimates only &mdash; always confirm rates with your lender.</p>
+      </div>
+    </div>
+
+    <div class="finance-property-picker">
+      <label for="financePropertySelect">Base this on a listing (optional)</label>
+      <select id="financePropertySelect">
+        <option value="">Custom amount &mdash; no listing selected</option>
+        {% for p in properties %}
+        <option value="{{ p.slug }}" data-price="{{ p.price }}" data-acres="{{ p.size_acres }}"
+          {% if selected_property and selected_property.slug == p.slug %}selected{% endif %}>
+          {{ p.title }} &mdash; {{ p.price_formatted }} &middot; {{ p.size_acres }} acres
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="finance-grid">
+      <div class="finance-card">
+        <h3>Loan / Mortgage Calculator</h3>
+        <div class="form-field">
+          <label for="fPrice">Purchase Price (KES)</label>
+          <input type="number" id="fPrice" min="0" step="1000" value="{% if selected_property %}{{ selected_property.price|floatformat:0 }}{% else %}5000000{% endif %}">
+        </div>
+        <div class="form-field">
+          <label for="fAcres">Land Size (acres)</label>
+          <input type="number" id="fAcres" min="0" step="0.1" value="{% if selected_property %}{{ selected_property.size_acres }}{% else %}1{% endif %}">
+        </div>
+        <div class="form-row">
+          <div class="form-field">
+            <label for="fDownPct">Down Payment (%)</label>
+            <input type="number" id="fDownPct" min="0" max="100" step="1" value="20">
+          </div>
+          <div class="form-field">
+            <label for="fRate">Interest Rate (% p.a.)</label>
+            <input type="number" id="fRate" min="0" max="100" step="0.1" value="13">
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="fTerm">Loan Term (years)</label>
+          <input type="number" id="fTerm" min="1" max="40" step="1" value="10">
+        </div>
+
+        <div class="finance-results">
+          <div class="finance-result"><span>Down Payment</span><strong id="outDownPayment">&mdash;</strong></div>
+          <div class="finance-result"><span>Loan Principal</span><strong id="outPrincipal">&mdash;</strong></div>
+          <div class="finance-result finance-result-highlight"><span>Monthly Payment</span><strong id="outMonthlyPayment">&mdash;</strong></div>
+          <div class="finance-result"><span>Total Interest Paid</span><strong id="outTotalInterest">&mdash;</strong></div>
+          <div class="finance-result"><span>Total Repaid</span><strong id="outTotalPayment">&mdash;</strong></div>
+        </div>
+      </div>
+
+      <div class="finance-card">
+        <h3>Appreciation &amp; ROI Estimator</h3>
+        <div class="form-row">
+          <div class="form-field">
+            <label for="fAppreciation">Est. Annual Appreciation (%)</label>
+            <input type="number" id="fAppreciation" min="-20" max="100" step="0.5" value="8">
+          </div>
+          <div class="form-field">
+            <label for="fHoldYears">Holding Period (years)</label>
+            <input type="number" id="fHoldYears" min="1" max="40" step="1" value="10">
+          </div>
+        </div>
+
+        <div class="finance-results">
+          <div class="finance-result"><span>Current Price / Acre</span><strong id="outCurrentPricePerAcre">&mdash;</strong></div>
+          <div class="finance-result finance-result-highlight"><span>Projected Future Value</span><strong id="outFutureValue">&mdash;</strong></div>
+          <div class="finance-result"><span>Projected Price / Acre</span><strong id="outFuturePricePerAcre">&mdash;</strong></div>
+          <div class="finance-result"><span>Total Value Gain</span><strong id="outTotalGain">&mdash;</strong></div>
+          <div class="finance-result"><span>Total ROI</span><strong id="outRoiPct">&mdash;</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="finance-card finance-summary">
+      <h3>Projected Equity Outcome</h3>
+      <p class="muted">Combining the two calculators above: after your chosen holding period, here's what you'd own outright versus what you put in.</p>
+      <div class="finance-results finance-results-row">
+        <div class="finance-result"><span>Remaining Loan Balance</span><strong id="outRemainingBalance">&mdash;</strong></div>
+        <div class="finance-result finance-result-highlight"><span>Projected Equity</span><strong id="outProjectedEquity">&mdash;</strong></div>
+        <div class="finance-result"><span>Total Cash Invested</span><strong id="outCashInvested">&mdash;</strong></div>
+        <div class="finance-result"><span>Cash-on-Cash Gain</span><strong id="outCashOnCashGain">&mdash;</strong></div>
+      </div>
+      <p class="finance-disclaimer">Estimates only, for planning purposes &mdash; not financial advice. Actual rates, fees, and land value trends vary. <a href="{% url 'listings:home' %}#contact">Talk to an expert</a> to review your specific numbers.</p>
+    </div>
+  </div>
+</section>
+
+<script src="{% static 'js/finance.js' %}"></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  var F = window.MaskanFinance;
+  var els = {
+    price: document.getElementById("fPrice"),
+    acres: document.getElementById("fAcres"),
+    downPct: document.getElementById("fDownPct"),
+    rate: document.getElementById("fRate"),
+    term: document.getElementById("fTerm"),
+    appreciation: document.getElementById("fAppreciation"),
+    holdYears: document.getElementById("fHoldYears"),
+  };
+  var propertySelect = document.getElementById("financePropertySelect");
+
+  function recalc() {
+    var price = F.toNumber(els.price.value);
+    var acres = F.toNumber(els.acres.value);
+    var loan = F.calcLoan(price, els.downPct.value, els.rate.value, els.term.value);
+    var appreciation = F.calcAppreciation(price, acres, els.appreciation.value, els.holdYears.value);
+    var equity = F.calcEquityOutcome(loan, appreciation, F.toNumber(els.holdYears.value));
+
+    document.getElementById("outDownPayment").textContent = F.formatKES(loan.downPayment);
+    document.getElementById("outPrincipal").textContent = F.formatKES(loan.principal);
+    document.getElementById("outMonthlyPayment").textContent = F.formatKES(loan.monthlyPayment);
+    document.getElementById("outTotalInterest").textContent = F.formatKES(loan.totalInterest);
+    document.getElementById("outTotalPayment").textContent = F.formatKES(loan.totalPayment);
+
+    document.getElementById("outCurrentPricePerAcre").textContent = acres > 0 ? F.formatKES(price / acres) : "—";
+    document.getElementById("outFutureValue").textContent = F.formatKES(appreciation.futureValue);
+    document.getElementById("outFuturePricePerAcre").textContent = appreciation.futurePricePerAcre !== null ? F.formatKES(appreciation.futurePricePerAcre) : "—";
+    document.getElementById("outTotalGain").textContent = F.formatKES(appreciation.totalGain);
+    document.getElementById("outRoiPct").textContent = F.formatPercent(appreciation.roiPct);
+
+    document.getElementById("outRemainingBalance").textContent = F.formatKES(equity.remainingLoanBalance);
+    document.getElementById("outProjectedEquity").textContent = F.formatKES(equity.projectedEquity);
+    document.getElementById("outCashInvested").textContent = F.formatKES(equity.cashInvested);
+    document.getElementById("outCashOnCashGain").textContent = F.formatPercent(equity.cashOnCashGainPct);
+  }
+
+  Object.keys(els).forEach(function (key) {
+    els[key].addEventListener("input", recalc);
+  });
+
+  propertySelect.addEventListener("change", function () {
+    var opt = propertySelect.options[propertySelect.selectedIndex];
+    if (opt && opt.dataset.price) {
+      els.price.value = parseFloat(opt.dataset.price).toFixed(0);
+      els.acres.value = opt.dataset.acres;
+      recalc();
+    }
+  });
+
+  recalc();
+});
+</script>
+{% endblock %}

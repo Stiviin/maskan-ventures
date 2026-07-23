@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Map View | Maskan Ventures{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+{% endblock %}
+{% block content %}
+<section class="section map-page">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Map View &amp; Area Insights</span>
+        <h2>Explore Listings Geographically</h2>
+      </div>
+      <form method="get" class="dash-filter-form">
+        <select name="county" onchange="this.form.submit()">
+          <option value="">All Counties</option>
+          {% for c in counties %}
+          <option value="{{ c }}" {% if c == county %}selected{% endif %}>{{ c }}</option>
+          {% endfor %}
+        </select>
+      </form>
+    </div>
+
+    <div class="insights-grid">
+      <div class="insight-card"><span>Listings Shown</span><strong>{{ insights.count }}</strong></div>
+      <div class="insight-card"><span>Average Price</span><strong>{% if insights.avg_price %}KES {{ insights.avg_price|floatformat:0 }}{% else %}&mdash;{% endif %}</strong></div>
+      <div class="insight-card"><span>Average Size</span><strong>{% if insights.avg_size %}{{ insights.avg_size|floatformat:1 }} acres{% else %}&mdash;{% endif %}</strong></div>
+      <div class="insight-card"><span>Avg Price / Acre</span><strong>{% if avg_price_per_acre %}KES {{ avg_price_per_acre|floatformat:0 }}{% else %}&mdash;{% endif %}</strong></div>
+    </div>
+
+    <div id="listingsMap" class="listings-map"></div>
+  </div>
+</section>
+
+{{ markers_json|json_script:"markers-data" }}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  var markers = JSON.parse(document.getElementById("markers-data").textContent);
+  var map = L.map("listingsMap").setView([-1.286389, 36.817223], 7);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution: "&copy; OpenStreetMap contributors",
+    maxZoom: 19,
+  }).addTo(map);
+
+  var bounds = [];
+  markers.forEach(function (m) {
+    var icon = L.divIcon({
+      className: "map-pin" + (m.is_sold ? " sold" : ""),
+      html: m.is_sold ? "S" : "K",
+      iconSize: [28, 28],
+    });
+    var marker = L.marker([m.lat, m.lng], { icon: icon }).addTo(map);
+    marker.bindPopup(
+      '<div class="map-popup">' +
+      '<img src="' + m.image + '" alt="">' +
+      '<h4>' + m.title + (m.is_sold ? ' <span style="color:#c0392b;">(SOLD)</span>' : '') + '</h4>' +
+      '<p>' + m.price + ' &middot; ' + m.size + ' acres &middot; ' + m.type + '</p>' +
+      '<a href="' + m.url + '">View Details &rarr;</a>' +
+      '</div>'
+    );
+    bounds.push([m.lat, m.lng]);
+  });
+
+  if (bounds.length) {
+    map.fitBounds(bounds, { padding: [40, 40] });
+  }
+});
+</script>
+{% endblock %}

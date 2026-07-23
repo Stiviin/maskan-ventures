@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}{{ property.title }} | Maskan Ventures{% endblock %}
+{% block content %}
+<section class="section property-detail-page">
+  <div class="container">
+    <a href="{% url 'listings:search_results' %}" class="back-link">&#8592; Back to listings</a>
+
+    <div class="detail-grid">
+      <div class="detail-main">
+        <div class="detail-image">
+          <img src="{{ property.display_image_url }}" alt="{{ property.title }}">
+          {% if property.is_sold %}<span class="sold-ribbon">SOLD</span>{% endif %}
+          {% if property.is_verified %}<span class="badge badge-verified">Verified</span>{% endif %}
+          {% if request.user.is_authenticated %}
+          <a href="{% url 'accounts:toggle_favorite' property.id %}" class="heart-btn {% if property.id in user_favorite_ids %}active{% endif %}" title="Toggle favourite">&#10084;</a>
+          {% endif %}
+        </div>
+        <h1>{{ property.title }}{% if property.is_sold %} <span class="status-pill status-lost">Sold</span>{% endif %}</h1>
+        <p class="property-location">&#128205; {{ property.location }}, {{ property.county }} County</p>
+        <p class="detail-desc">{{ property.description }}</p>
+
+        {% if property.map_embed_url %}
+        <h3>Location Map</h3>
+        <div class="top-pick-map">
+          <iframe src="{{ property.map_embed_url }}" width="100%" height="300" style="border:0;" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+        </div>
+        {% endif %}
+      </div>
+
+      <aside class="detail-sidebar">
+        <div class="detail-price-card">
+          <span class="property-price">{{ property.price_formatted }}</span>
+          <ul class="detail-facts">
+            <li><span>Size</span><strong>{{ property.size_acres }} acres</strong></li>
+            <li><span>Type</span><strong>{{ property.get_property_type_display }}</strong></li>
+            <li><span>County</span><strong>{{ property.county }}</strong></li>
+            <li><span>Status</span><strong>{% if property.is_sold %}Sold{% elif property.is_verified %}Title Verified{% else %}Pending Verification{% endif %}</strong></li>
+          </ul>
+          <a href="tel:+254700123456" class="btn btn-outline btn-block">Call an Expert</a>
+        </div>
+
+        {% include "listings/_finance_widget.html" %}
+
+        {% if property.is_sold %}
+        <div class="detail-price-card inquiry-card">
+          <h3>This Property Has Been Sold</h3>
+          <p class="muted">This listing is no longer available, but you can browse similar active listings below or search for more.</p>
+          <a href="{% url 'listings:search_results' %}?county={{ property.county }}" class="btn btn-outline btn-block">See Similar Listings</a>
+        </div>
+        {% else %}
+        <div class="detail-price-card inquiry-card">
+          <h3>Inquire About This Property</h3>
+          {% if messages %}
+            {% for message in messages %}<p class="dash-message dash-message-{{ message.tags }}">{{ message }}</p>{% endfor %}
+          {% endif %}
+          {% if request.user.is_authenticated %}
+          <form method="post">
+            {% csrf_token %}
+            <div class="form-field">
+              <label for="inq_name">Full Name</label>
+              <input type="text" id="inq_name" name="name" required placeholder="Your full name">
+            </div>
+            <div class="form-field">
+              <label for="inq_email">Email</label>
+              <input type="email" id="inq_email" name="email" placeholder="you@example.com">
+            </div>
+            <div class="form-field">
+              <label for="inq_phone">Phone</label>
+              <input type="text" id="inq_phone" name="phone" placeholder="+254 7XX XXX XXX">
+            </div>
+            <div class="form-field">
+              <label for="inq_message">Message</label>
+              <textarea id="inq_message" name="message" rows="3" placeholder="I'd like to schedule a site visit...">I'd like to schedule a site visit for this property.</textarea>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Send Inquiry</button>
+          </form>
+          {% else %}
+          <p>Please <a href="{% url 'accounts:login' %}?next={{ request.path }}">log in</a> or <a href="{% url 'accounts:signup' %}">create a free account</a> to send an inquiry.</p>
+          {% endif %}
+        </div>
+
+        <div class="detail-price-card inquiry-card">
+          <h3>Book a Visit</h3>
+          {% if request.user.is_authenticated %}
+          <form method="post" action="{% url 'accounts:book_appointment' property.slug %}">
+            {% csrf_token %}
+            <div class="form-field">
+              <label>Visit Type</label>
+              {{ appointment_form.appointment_type }}
+            </div>
+            <div class="form-field">
+              <label>Preferred Date &amp; Time</label>
+              {{ appointment_form.requested_datetime }}
+            </div>
+            <div class="form-field">
+              <label>Notes (optional)</label>
+              {{ appointment_form.notes }}
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Request Booking</button>
+          </form>
+          {% else %}
+          <p class="muted">Please <a href="{% url 'accounts:login' %}?next={{ request.path }}">sign in</a> to book a site visit or virtual tour.</p>
+          {% endif %}
+        </div>
+        {% endif %}
+      </aside>
+    </div>
+
+    {% if related %}
+    <div class="section-head" style="margin-top:3rem;">
+      <div><span class="eyebrow">Similar Listings</span><h2>More in {{ property.county }} County</h2></div>
+    </div>
+    <div class="results-grid">
+      {% for r in related %}
+      {% include "listings/_property_card.html" with property=r %}
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

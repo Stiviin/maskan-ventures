@@ -1,0 +1,27 @@
+{% extends "accounts/base_account.html" %}
+{% block title %}Inquiries | Maskan Ventures{% endblock %}
+{% block account_content %}
+<div class="account-page-head">
+  <h1>Inquiries &amp; Contact History</h1>
+  <p>Messages you've sent about properties, and their status.</p>
+</div>
+
+<div class="account-panel">
+  <table class="dash-table">
+    <thead><tr><th>Property</th><th>Message</th><th>Status</th><th>Agent</th><th>Sent</th></tr></thead>
+    <tbody>
+      {% for lead in leads %}
+      <tr>
+        <td>{% if lead.property %}<a href="{% url 'listings:property_detail' lead.property.slug %}">{{ lead.property.title }}</a>{% else %}General Inquiry{% endif %}</td>
+        <td class="muted">{{ lead.message|truncatewords:12|default:"—" }}</td>
+        <td><span class="status-pill status-{{ lead.status }}">{{ lead.get_status_display }}</span></td>
+        <td>{{ lead.assigned_agent|default:"Unassigned" }}</td>
+        <td>{{ lead.created_at|date:"d M Y, H:i" }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="5">You haven't sent any inquiries yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

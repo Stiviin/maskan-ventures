@@ -1,0 +1,76 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign In | Maskan Ventures</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+<link rel="stylesheet" href="{% static 'css/account.css' %}">
+</head>
+<body class="auth-body">
+  <div class="auth-shell">
+    <div class="auth-visual">
+      <div class="auth-visual-image" style="background-image:url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?q=80&w=1400&auto=format&fit=crop');"></div>
+      <div class="auth-visual-overlay"></div>
+      <div class="auth-visual-content">
+        <a href="{% url 'listings:home' %}" class="logo logo-light">
+          <span class="logo-mark">M</span>
+          <span class="logo-text">Maskan <em>Ventures</em></span>
+        </a>
+        <div class="auth-visual-copy">
+          <h2>Your Land Journey,<br>All in One Place</h2>
+          <p>Save searches, get alerts on new matches, book site visits, and track every property you've viewed &mdash; from one account.</p>
+          <ul class="auth-visual-list">
+            <li><span class="check-dot">&#10003;</span> Save favourites &amp; organize into folders</li>
+            <li><span class="check-dot">&#10003;</span> Get notified when new listings match your criteria</li>
+            <li><span class="check-dot">&#10003;</span> Book in-person visits or virtual tours</li>
+            <li><span class="check-dot">&#10003;</span> Compare properties side-by-side</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="auth-form-panel">
+      <div class="auth-card">
+        <div class="auth-card-head">
+          <span class="auth-kicker">Welcome back</span>
+          <h1>Sign in to your account</h1>
+          <p class="auth-sub">Pick up right where you left off.</p>
+        </div>
+
+        {% if form.non_field_errors %}
+          {% for error in form.non_field_errors %}
+          <div class="auth-alert">
+            {{ error }}
+            {% if "inactive" in error %}<br><a href="{% url 'accounts:resend_verification' %}">Resend verification email</a>{% endif %}
+          </div>
+          {% endfor %}
+        {% elif form.errors %}
+        <div class="auth-alert">Incorrect username or password. Please try again.</div>
+        {% endif %}
+
+        <form method="post" class="auth-form modern-form">
+          {% csrf_token %}
+          <div class="input-group">
+            <span class="input-icon">&#128100;</span>
+            <input type="text" name="username" id="id_username" placeholder="Username" required autofocus>
+          </div>
+          <div class="input-group">
+            <span class="input-icon">&#128274;</span>
+            <input type="password" name="password" id="id_password" placeholder="Password" required>
+            <button type="button" class="input-toggle" data-toggle-target="id_password">Show</button>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block btn-lg">Sign In</button>
+          <input type="hidden" name="next" value="{{ next }}">
+        </form>
+
+        <p class="auth-switch">New to Maskan Ventures? <a href="{% url 'accounts:signup' %}">Create a free account</a></p>
+        <p class="auth-switch auth-switch-muted"><a href="{% url 'listings:home' %}">&#8592; Back to homepage</a></p>
+      </div>
+    </div>
+  </div>
+  <script src="{% static 'js/auth.js' %}"></script>
+</body>
+</html>

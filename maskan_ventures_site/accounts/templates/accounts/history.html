@@ -1,0 +1,29 @@
+{% extends "accounts/base_account.html" %}
+{% block title %}Viewing History | Maskan Ventures{% endblock %}
+{% block account_content %}
+<div class="account-page-head">
+  <h1>Viewing History</h1>
+  <p>Properties you've recently looked at, for easy revisit.</p>
+</div>
+
+<div class="account-panel">
+  <div class="account-panel-head">
+    <h2>{{ events|length }} Propert{{ events|length|pluralize:"y,ies" }}</h2>
+    {% if events %}<a href="{% url 'accounts:clear_history' %}" class="btn btn-outline btn-sm">Clear History</a>{% endif %}
+  </div>
+  {% for event in events %}
+  <div class="mini-property">
+    <img src="{{ event.property.display_image_url }}" alt="{{ event.property.title }}">
+    <div class="mini-property-body">
+      <h4>
+        <a href="{% url 'listings:property_detail' event.property.slug %}">{{ event.property.title }}</a>
+        {% if event.property.is_sold %} <span class="status-pill status-lost">Sold</span>{% endif %}
+      </h4>
+      <span>{{ event.property.price_formatted }} &middot; {{ event.property.county }} County &middot; Last viewed {{ event.viewed_at|date:"d M Y, H:i" }}</span>
+    </div>
+  </div>
+  {% empty %}
+  <p class="muted">You haven't viewed any properties yet. <a href="{% url 'listings:search_results' %}">Start browsing</a>.</p>
+  {% endfor %}
+</div>
+{% endblock %}

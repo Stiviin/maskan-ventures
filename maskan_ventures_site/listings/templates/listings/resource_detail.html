@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}{{ article.title }} | Maskan Ventures Resource Center{% endblock %}
+{% block content %}
+<section class="section article-detail-page">
+  <div class="container article-detail-container">
+    <a href="{% url 'listings:resource_list' %}" class="back-link">&#8592; Back to Resource Center</a>
+
+    <span class="badge-type article-category">{{ article.get_category_display }}</span>
+    <h1>{{ article.title }}</h1>
+    <p class="article-meta">{% if article.author %}By {{ article.author }} &middot; {% endif %}{{ article.published_at|date:"d M Y" }}</p>
+
+    {% if article.featured_image_url %}
+    <div class="article-detail-image">
+      <img src="{{ article.featured_image_url }}" alt="{{ article.title }}">
+    </div>
+    {% endif %}
+
+    <div class="article-content">
+      {{ article.content|linebreaks }}
+    </div>
+
+    <div class="checklist-callout" style="margin-top:36px;">
+      <div>
+        <h3>&#128196; Free Due Diligence Checklist</h3>
+        <p>Before you close on any parcel, download our printable PDF checklist.</p>
+      </div>
+      <a href="{% url 'listings:due_diligence_pdf' %}" class="btn btn-primary">Download Free PDF</a>
+    </div>
+
+    {% if related %}
+    <div class="section-head" style="margin-top:3rem;">
+      <div><span class="eyebrow">Related Guides</span><h2>Keep Reading</h2></div>
+    </div>
+    <div class="article-grid">
+      {% for r in related %}
+      <article class="article-card">
+        {% if r.featured_image_url %}
+        <div class="article-image"><img src="{{ r.featured_image_url }}" alt="{{ r.title }}" loading="lazy"></div>
+        {% endif %}
+        <div class="article-body">
+          <span class="badge-type article-category">{{ r.get_category_display }}</span>
+          <h3><a href="{% url 'listings:article_detail' r.slug %}">{{ r.title }}</a></h3>
+          <p>{{ r.excerpt }}</p>
+          <a href="{% url 'listings:article_detail' r.slug %}" class="btn btn-outline btn-sm">Read Guide</a>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

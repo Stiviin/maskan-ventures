@@ -1,0 +1,26 @@
+{% extends "accounts/base_account.html" %}
+{% block title %}Notifications | Maskan Ventures{% endblock %}
+{% block account_content %}
+<div class="account-page-head">
+  <h1>Notifications</h1>
+  <p>Alerts about new listing matches, appointments, and inquiries.</p>
+</div>
+
+<div class="account-panel">
+  {% for note in notifications %}
+  <a href="{{ note.get_link }}" style="text-decoration:none;color:inherit;">
+    <div class="notif-item {% if not note.is_read %}unread{% endif %}">
+      <div class="notif-icon">
+        {% if note.notification_type == "new_match" %}&#128269;{% elif note.notification_type == "appointment" %}&#128197;{% elif note.notification_type == "inquiry" %}&#128172;{% else %}&#128276;{% endif %}
+      </div>
+      <div class="notif-body">
+        <p>{{ note.message }}</p>
+        <span>{{ note.created_at|date:"d M Y, H:i" }}</span>
+      </div>
+    </div>
+  </a>
+  {% empty %}
+  <p class="muted">You have no notifications yet. Save a search to get alerted about new matching listings.</p>
+  {% endfor %}
+</div>
+{% endblock %}

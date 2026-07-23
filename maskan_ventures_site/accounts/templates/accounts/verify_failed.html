@@ -1,0 +1,28 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verification Link Invalid | Maskan Ventures</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+<link rel="stylesheet" href="{% static 'css/account.css' %}">
+</head>
+<body class="auth-body">
+  <div class="auth-shell auth-shell-single">
+    <div class="auth-form-panel" style="width:100%;">
+      <div class="auth-card auth-card-wide" style="text-align:center;">
+        <div class="verify-icon verify-icon-error">&#9888;</div>
+        <div class="auth-card-head">
+          <span class="auth-kicker">Link expired or invalid</span>
+          <h1>We couldn't verify that link</h1>
+          <p class="auth-sub">This verification link may have already been used or has expired. Request a new one below.</p>
+        </div>
+        <a href="{% url 'accounts:resend_verification' %}" class="btn btn-primary btn-block btn-lg">Resend Verification Email</a>
+        <p class="auth-switch auth-switch-muted"><a href="{% url 'listings:home' %}">&#8592; Back to homepage</a></p>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
